@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Null · Narrate</title>
+<meta name="description" content="Read a Null script in your own voice. If we use it, it becomes a video, with credit to you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111111;
+    --paper: #f4f2ee;
+    --ground: #0c0c0c;
+    --muted: #8d8a84;
+    --line: #2a2926;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--paper);
+    font-family: "EB Garamond", Garamond, "Times New Roman", serif;
+    font-size: 19px;
+    line-height: 1.45;
+    padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px);
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding-block: 28px 64px; display: flex; flex-direction: column; gap: 44px; }
+
+  /* Null tabs, like the videos */
+  .tabs { display: flex; gap: 12px; align-items: center; }
+  .tab { background: var(--paper); color: var(--ink); padding: 6px 14px; font-size: 16px; }
+  .tab.l { font-weight: 800; }
+
+  /* white strips */
+  .strip { display: inline; background: var(--paper); color: var(--ink); padding: 2px 10px;
+           box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.75; }
+  h1 { margin: 0; font-weight: 500; font-size: clamp(34px, 9vw, 52px); line-height: 1.12; text-wrap: balance; }
+  h1 .strip { line-height: 1.5; padding: 0 12px; }
+  h1 i { font-weight: 400; }
+  .lede { margin: 0; font-size: 19px; }
+
+  h2 { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: baseline; }
+  ol.steps li::before { content: counter(s); font-weight: 800; font-size: 15px; color: var(--ink); background: var(--paper);
+                        width: 28px; height: 28px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+
+  .list { display: grid; gap: 18px; }
+  a.card { display: grid; gap: 12px; text-decoration: none; color: var(--paper); border-top: 1px solid var(--line); padding-top: 18px; }
+  a.card:first-child { border-top: 0; padding-top: 0; }
+  .meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .q { font-size: clamp(24px, 6.4vw, 30px); line-height: 1.2; font-weight: 500; }
+  .q .strip { line-height: 1.55; }
+  .hook { margin: 0; color: #cfccc5; }
+  .go { justify-self: start; font-weight: 700; font-size: 17px; border: 1px solid var(--paper); padding: 8px 16px; }
+  a.card:hover .go, a.card:focus-visible .go { background: var(--paper); color: var(--ink); }
+  a.card:focus-visible { outline: 2px solid var(--paper); outline-offset: 6px; }
+
+  .fine { font-size: 16px; color: var(--muted); display: grid; gap: 8px; }
+  .fine p { margin: 0; }
+  .fine a { color: var(--paper); }
+  footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px; }
+  footer a { color: var(--paper); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="tabs"><span class="tab l">Null</span><span class="tab">Narrate</span></div>
+
+  <header style="display:grid;gap:18px">
+    <h1><span class="strip">lend us</span><br><span class="strip"><i>your voice.</i></span></h1>
+    <p class="lede">Pick a question, read the script out loud, send us the recording. If we use it, it becomes a Null video on TikTok and Instagram, with your name on it.</p>
+  </header>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>Pick one of this week's questions below.</li>
+      <li>The form shows you the full script, how to say the names, and recording tips.</li>
+      <li>Record it in a quiet room, with a microphone if you have one (your phone works too). WAV is best. About ten minutes, one take is fine.</li>
+      <li>Upload the file, add your accounts for the credit, done.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 id="week">This week's scripts</h2>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section class="fine">
+    <p>You'll need to sign in with a Google account to upload the file. We only use your email to tell you when your video is out.</p>
+    <p>Not every recording becomes a video, but we listen to all of them.</p>
+  </section>
+
+  <footer><span>Null</span><a href="https://nullzine.com">nullzine.com</a></footer>
+</div>
+
+<script>
+/* ===== EDIT HERE EACH WEEK =====
+   Run build-form.gs in Google Apps Script, copy the "const SCRIPTS = [...]" block it prints,
+   and paste it over the block below. */
+const WEEK = 'Week 49';
+const SCRIPTS = [
+  { code: "W49-01", question: "Why do you doodle circles when your head is a mess?", length: "about 1:30", hook: "In 1918 Jung drew a small circle every morning. Some days it came out broken.", url: "#" },
+  { code: "W49-02", question: "How can a stranger feel like someone you've always known?", length: "about 1:35", hook: "You meet someone once and it feels like you have missed them for years.", url: "#" },
+];
+/* ===== END ===== */
+
+document.getElementById('week').textContent = WEEK + ' · scripts';
+const list = document.getElementById('list');
+for (const s of SCRIPTS) {
+  const a = document.createElement('a');
+  a.className = 'card'; a.href = s.url; a.target = '_blank'; a.rel = 'noopener';
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = '<span></span><span></span>';
+  meta.children[0].textContent = s.code; meta.children[1].textContent = s.length;
+  const q = document.createElement('div'); q.className = 'q';
+  const st = document.createElement('span'); st.className = 'strip'; st.textContent = s.question; q.appendChild(st);
+  const h = document.createElement('p'); h.className = 'hook'; h.textContent = s.hook || '';
+  const go = document.createElement('span'); go.className = 'go'; go.textContent = 'Read & record →';
+  a.append(meta, q); if (s.hook) a.append(h); a.append(go);
+  list.appendChild(a);
+}
+</script>
+</body>
+</html>
