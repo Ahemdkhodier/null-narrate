@@ -175,28 +175,16 @@ footer{text-align:center;color:var(--dim);padding-top:40px;padding-bottom:60px;f
   <ul class="q" id="closed"></ul>
 </section>
 <style>
-.len{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.opt{position:relative;display:block;border:1px solid var(--line);border-radius:14px;padding:16px 12px;background:var(--card);cursor:pointer}
-.opt input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;left:0;top:0}
-.opt b{display:block;font-size:22px}
-.opt span{color:var(--dim);font-size:16px}
-.opt:has(input:checked){border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
-.opt:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 #wtext{text-align:left;min-height:240px;line-height:1.55;font-size:18px}
 .wc{font-size:16px;color:var(--dim)}
-.wc.over{color:#ff8a78}
 </style>
 <section class="wrap sec" id="write">
   <h2>Write for Null</h2>
   <p>Send a piece on myth, psyche, power, books or film. Chosen pieces are published on Null with your name and handles, and some become videos.</p>
   <form id="w" novalidate>
-    <div class="len" role="radiogroup" aria-label="Length">
-      <label class="opt"><input type="radio" name="length" value="short" checked><b>Short</b><span>up to <span class="lmax" data-k="short">250</span> words</span></label>
-      <label class="opt"><input type="radio" name="length" value="long"><b>Long</b><span>up to <span class="lmax" data-k="long">1000</span> words</span></label>
-    </div>
     <label>Title *<input name="title" required></label>
     <label>Your piece *<textarea name="text" id="wtext" required placeholder="Paste or write your text here"></textarea></label>
-    <div class="wc" id="wc">0 / 250 words</div>
+    <div class="wc" id="wc">0 words</div>
     <div class="row2">
       <label>Name *<input name="name" autocomplete="name" required></label>
       <label>Email *<input name="email" type="email" autocomplete="email" required></label>
@@ -253,8 +241,7 @@ const CONFIG = {
   contact: [
     { name: 'Contact Null', sub: 'hinullzine@gmail.com', url: 'mailto:hinullzine@gmail.com', icon: 'mail' },
     { name: 'Creative director', sub: '@akhadir7', url: 'https://www.instagram.com/akhadir7', icon: 'instagram' }
-  ],
-  words: { short: 250, long: 1000 } // word limits for writing
+  ]
 };
 /* ===================== */
 
@@ -376,25 +363,20 @@ f.addEventListener('submit', async e => {
 
 /* ----- writing ----- */
 const w = $('#w'), wmsg = (t, c) => { $('#wmsg').textContent = t; $('#wmsg').className = 'msg ' + (c || ''); };
-document.querySelectorAll('.lmax').forEach(e => e.textContent = CONFIG.words[e.dataset.k]);
 const words = t => (t.trim().match(/\S+/g) || []).length;
-const limit = () => CONFIG.words[w.querySelector('input[name=length]:checked').value];
-const countW = () => { const n = words(w.elements.text.value), m = limit();
-  $('#wc').textContent = `${n} / ${m} words`; $('#wc').classList.toggle('over', n > m); return n; };
+const countW = () => { const n = words(w.elements.text.value); $('#wc').textContent = `${n} word${n === 1 ? '' : 's'}`; return n; };
 w.elements.text.addEventListener('input', countW);
-w.querySelectorAll('input[name=length]').forEach(r => r.addEventListener('change', countW));
 w.addEventListener('submit', async e => {
   e.preventDefault();
   const v = Object.fromEntries(new FormData(w)), n = countW();
   if (!v.title.trim() || !n) return wmsg('Please add a title and your text.', 'err');
-  if (n > limit()) return wmsg(`That's ${n} words. ${v.length === 'short' ? 'Short' : 'Long'} pieces go up to ${limit()}.`, 'err');
   if (!v.name.trim() || !/^\S+@\S+\.\S+$/.test(v.email)) return wmsg('Please add your name and a valid email.', 'err');
   if (!w.elements.ok.checked) return wmsg('Please tick the box to confirm.', 'err');
   $('#wgo').disabled = true; wmsg('Sending…');
   try {
     if (!CONFIG.api) { await new Promise(r => setTimeout(r, 700)); wmsg('Preview only: nothing was sent. Connect the backend to go live.', 'ok'); return; }
     const r = await fetch(CONFIG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ type: 'writing', length: v.length, title: v.title, text: v.text, name: v.name, email: v.email,
+      body: JSON.stringify({ type: 'writing', title: v.title, text: v.text, name: v.name, email: v.email,
         tiktok: v.tiktok, instagram: v.instagram, other: v.other, website: v.website }) });
     const j = await r.json();
     if (j.ok) { w.reset(); countW(); wmsg('Got it, thank you. Your piece is in.', 'ok'); }
