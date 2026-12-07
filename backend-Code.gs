@@ -13,7 +13,8 @@
 
 const MAX_PER_SCRIPT = 4;   // recordings before a script closes (set 3 if you prefer)
 const MAX_MB = 35;          // biggest file accepted (Apps Script limit is about 50 MB incl. encoding)
-const NOTIFY_ME = true;     // email you on every new recording
+const NOTIFY_ME = true;     // send an email on every new recording or piece of writing
+const NOTIFY_TO = 'hinullzine@gmail.com'; // where those emails go
 const AUDIO_EXT = ['wav', 'mp3', 'm4a', 'aiff', 'aif', 'flac', 'ogg'];
 const WORDS = { short: 250, long: 1000 }; // writing limits (keep the same as in index.html)
 
@@ -80,7 +81,7 @@ function doPost(e) {
     clean_(d.tiktok, 80), clean_(d.instagram, 80), clean_(d.other, 200), clean_(d.note, 500), saved.getUrl()
   ]);
   if (NOTIFY_ME) {
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+    MailApp.sendEmail(NOTIFY_TO,
       'New narration: ' + open.code + ' by ' + name,
       open.title + '\n' + name + ' <' + email + '>\n' + saved.getUrl());
   }
@@ -114,7 +115,7 @@ function writing_(d) {
   if (!sh) { sh = ss.insertSheet('Writing'); sh.appendRow(['Time', 'Length', 'Words', 'Title', 'Name', 'Email', 'TikTok', 'Instagram', 'Other link', 'Doc']); }
   sh.appendRow([new Date(), len, n, title, name, email, clean_(d.tiktok, 80), clean_(d.instagram, 80), clean_(d.other, 200), file.getUrl()]);
   if (NOTIFY_ME) {
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New writing (' + len + '): ' + title + ' by ' + name, file.getUrl());
+    MailApp.sendEmail(NOTIFY_TO, 'New writing (' + len + '): ' + title + ' by ' + name, file.getUrl());
   }
   return json_({ ok: true });
 }
