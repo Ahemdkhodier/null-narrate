@@ -1,7 +1,7 @@
 /**
  * NULL NARRATE — backend (Google Apps Script)
  * Saves narration uploads straight into your Google Drive, counts them,
- * and closes each script after MAX_PER_SCRIPT recordings so the next one opens.
+ * and closes each script after MAX_PER_SCRIPT recordings. Narrators can pick any open script.
  *
  * Drive layout (made by setup()):
  *   Null Narrate/
@@ -61,10 +61,10 @@ function doPost(e) {
   lock.waitLock(30000);
   let saved, open;
   try {
-    open = openScript_();
-    if (!open || open.code !== d.code) {
+    open = scripts_().filter(s => s.code === d.code)[0];
+    if (!open || count_(open.code) >= MAX_PER_SCRIPT) {
       lock.releaseLock();
-      return json_({ ok: false, error: 'That script just filled up. The next one is open now.', state: state_() });
+      return json_({ ok: false, error: 'That script just filled up. Please choose another open script.', state: state_() });
     }
     const stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmm');
     const fname = open.code + ' - ' + name.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 40) + ' - ' + stamp + '.' + ext;
@@ -154,25 +154,14 @@ function count_(code) {
   return n;
 }
 
-function openScript_() {
-  const list = scripts_();
-  for (let i = 0; i < list.length; i++) {
-    if (count_(list[i].code) < MAX_PER_SCRIPT) return list[i];
-  }
-  return null;
-}
-
 function state_() {
-  const list = scripts_();
-  let open = null;
-  const upcoming = [], closed = [];
-  list.forEach(s => {
+  const open = [], closed = [];
+  scripts_().forEach(s => {
     const c = count_(s.code);
     if (c >= MAX_PER_SCRIPT) closed.push({ code: s.code, title: s.title });
-    else if (!open) open = { code: s.code, title: s.title, count: c, text: DocumentApp.openById(s.id).getBody().getText() };
-    else upcoming.push({ code: s.code, title: s.title });
+    else if (open.length < 12) open.push({ code: s.code, title: s.title, count: c, text: DocumentApp.openById(s.id).getBody().getText() });
   });
-  return { max: MAX_PER_SCRIPT, maxMb: MAX_MB, open: open, upcoming: upcoming.slice(0, 5), closed: closed.reverse().slice(0, 6) };
+  return { max: MAX_PER_SCRIPT, maxMb: MAX_MB, scripts: open, closed: closed.reverse().slice(0, 6) };
 }
 
 function clean_(v, n) { return String(v || '').trim().slice(0, n); }

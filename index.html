@@ -36,7 +36,7 @@ a{color:inherit}
 </header>
 
 <style>
-.links{display:grid;gap:12px;margin:8px 0 56px}
+.links{display:grid;gap:12px;margin:8px auto 56px}
 .lk{display:flex;align-items:center;gap:16px;min-height:62px;padding:12px 18px;border:1px solid var(--line);border-radius:14px;
  background:var(--card);text-decoration:none;font-size:21px;transition:border-color .2s,transform .2s}
 .lk:hover,.lk:focus-visible{border-color:var(--ink);transform:translateY(-1px);outline:none}
@@ -65,9 +65,9 @@ ol.how li{margin:0 0 8px}
   <p>Every week new scripts go up here. Record one in your own voice and send it in. The take we choose becomes the voice of the video, and you're credited by name and handle.</p>
   <h3>How it works</h3>
   <ol class="how">
-    <li>Read the open script below and record it.</li>
+    <li>Pick any open script below and record it.</li>
     <li>Upload your file with your name and the handles you want credited.</li>
-    <li>Each script takes <b class="maxn">4</b> voices. When it's full it closes and the next script opens.</li>
+    <li>Each script takes <b class="maxn">4</b> voices. When it's full it closes and a new one opens.</li>
   </ol>
   <h3>Recording tips</h3>
   <div class="tips">
@@ -92,11 +92,21 @@ ol.how li{margin:0 0 8px}
 .btn{font:inherit;font-size:17px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 16px;cursor:pointer}
 .btn:hover,.btn:focus-visible{border-color:var(--ink);outline:none}
 .none{border:1px dashed var(--line);border-radius:16px;padding:28px 20px;text-align:center;color:var(--dim)}
+.pick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 18px}
+.pb{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 14px;cursor:pointer;display:grid;gap:1px;text-align:center;max-width:100%}
+.pb small{font-size:14px;color:var(--dim)}
+.pb b{font-size:16px;color:var(--red);letter-spacing:.04em}
+.pb span{font-size:18px;line-height:1.15}
+.pb[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.pb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pickl{font-size:17px;margin-bottom:-4px}
 </style>
 <section class="wrap sec" id="script">
   <div class="demo" id="demo">Preview with sample data. Paste your Apps Script link into CONFIG to go live.</div>
-  <h2>Open script</h2>
-  <div id="open"><p class="dim">Loading this week's script…</p></div>
+  <h2>Open scripts</h2>
+  <p class="dim">Choose a script to read it.</p>
+  <div class="pick" id="pick" role="group" aria-label="Choose a script"></div>
+  <div id="open"><p class="dim">Loading this week's scripts…</p></div>
 </section>
 
 <style>
@@ -122,6 +132,8 @@ audio{width:100%;margin-top:10px}
 <section class="wrap sec" id="send">
   <h2>Send your recording</h2>
   <form id="f" novalidate>
+    <div class="pickl">Recording for *</div>
+    <div class="pick" id="fpick" role="group" aria-label="Which script is your recording for"></div>
     <div class="row2">
       <label>Name *<input name="name" autocomplete="name" required></label>
       <label>Email *<input name="email" type="email" autocomplete="email" required></label>
@@ -152,9 +164,7 @@ audio{width:100%;margin-top:10px}
 footer{text-align:center;color:var(--dim);padding-top:40px;padding-bottom:60px;font-size:16px}
 </style>
 <section class="wrap sec" id="queue">
-  <h2>Up next</h2>
-  <ul class="q" id="next"></ul>
-  <h3>Closed</h3>
+  <h2>Closed scripts</h2>
   <ul class="q" id="closed"></ul>
 </section>
 <style>
@@ -238,9 +248,9 @@ const CONFIG = {
 /* ===================== */
 
 const SAMPLE = { max: 4, maxMb: 35,
-  open: { code: 'W01-02', title: 'The bait on God\'s fishing rod', count: 0,
-    text: 'This is where the open script appears.\n\nWrite each script as a Google Doc in your Scripts folder, named with its code and title, for example "W02-01 The shadow at the door". The page shows the first script that still has room.' },
-  upcoming: [{ code: 'W01-03', title: 'A fish that begins to shine' }],
+  scripts: [
+    { code: 'W01-02', title: 'The bait on God\'s fishing rod', count: 1, text: 'Sample text for the first script.' },
+    { code: 'W01-03', title: 'A fish that begins to shine', count: 0, text: 'Sample text for the second script.' }],
   closed: [{ code: 'W01-01', title: 'Two fishes in the sky' }] };
 
 const $ = s => document.querySelector(s);
@@ -259,33 +269,47 @@ $('#links').innerHTML = CONFIG.links.map(l =>
   `<a class="lk${l.feat ? ' feat' : ''}" href="${esc(l.url)}"${l.url.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>
     <span class="ic" style="--i:url('${icon(l.icon)}')"></span>${esc(l.name)}<span class="h">${esc(l.handle)}</span></a>`).join('');
 
-let current = null, maxMb = 35;
+let scripts = [], sel = null, maxN = 4, maxMb = 35;
+const current = () => scripts.find(x => x.code === sel) || null;
+
+function pickers() {
+  const html = scripts.map(x => `<button class="pb" type="button" data-code="${esc(x.code)}" aria-pressed="${x.code === sel}">
+    <b>${esc(x.code)}</b><span>${esc(x.title)}</span><small>${x.count} of ${maxN} voices</small></button>`).join('');
+  $('#pick').innerHTML = html; $('#fpick').innerHTML = html;
+  document.querySelectorAll('.pb').forEach(b => b.onclick = () => { sel = b.dataset.code; pickers(); showScript(); });
+}
+
+function showScript() {
+  const o = current();
+  if (!o) return;
+  const dots = Array.from({ length: maxN }, (_, i) => `<span class="dot${i < o.count ? ' on' : ''}"></span>`).join('');
+  $('#open').innerHTML = `<article class="script">
+    <div class="sh"><span class="code">${esc(o.code)}</span><span class="st">${esc(o.title)}</span></div>
+    <div class="meter">${dots}<span>${o.count} of ${maxN} voices in · ${maxN - o.count} left</span></div>
+    <div class="txt" id="txt"></div>
+    <div class="bar"><button class="btn" id="copy" type="button">Copy script</button></div></article>`;
+  $('#txt').textContent = o.text;
+  $('#copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(o.code + ' ' + o.title + '\n\n' + o.text); $('#copy').textContent = 'Copied'; }
+    catch (e) { $('#copy').textContent = 'Select the text to copy'; }
+  };
+}
 
 function render(st) {
-  current = st.open;
-  maxMb = st.maxMb || 35;
-  document.querySelectorAll('.maxn').forEach(e => e.textContent = st.max);
+  scripts = st.scripts || (st.open ? [st.open] : []);
+  maxN = st.max; maxMb = st.maxMb || 35;
+  document.querySelectorAll('.maxn').forEach(e => e.textContent = maxN);
   document.querySelectorAll('.maxmb').forEach(e => e.textContent = maxMb);
-  const o = st.open;
-  if (!o) {
+  if (!scripts.some(x => x.code === sel)) sel = scripts.length ? scripts[0].code : null;
+  if (!scripts.length) {
+    $('#pick').innerHTML = '';
     $('#open').innerHTML = '<div class="none">All scripts are full for now. New ones go up every week, so check back soon.</div>';
     $('#send').hidden = true;
   } else {
     $('#send').hidden = false;
-    const dots = Array.from({ length: st.max }, (_, i) => `<span class="dot${i < o.count ? ' on' : ''}"></span>`).join('');
-    $('#open').innerHTML = `<article class="script">
-      <div class="sh"><span class="code">${esc(o.code)}</span><span class="st">${esc(o.title)}</span></div>
-      <div class="meter">${dots}<span>${o.count} of ${st.max} voices in · ${st.max - o.count} left</span></div>
-      <div class="txt" id="txt"></div>
-      <div class="bar"><button class="btn" id="copy" type="button">Copy script</button></div></article>`;
-    $('#txt').textContent = o.text;
-    $('#copy').onclick = async () => {
-      try { await navigator.clipboard.writeText(o.code + ' ' + o.title + '\n\n' + o.text); $('#copy').textContent = 'Copied'; }
-      catch (e) { $('#copy').textContent = 'Select the text to copy'; }
-    };
+    pickers(); showScript();
   }
   const li = (x, tag) => `<li><span class="c">${esc(x.code)}</span>${esc(x.title)}<span class="s">${tag}</span></li>`;
-  $('#next').innerHTML = st.upcoming.length ? st.upcoming.map(x => li(x, 'opens next')).join('') : '<li class="dim">More scripts soon.</li>';
   $('#closed').innerHTML = st.closed.length ? st.closed.map(x => li(x, 'full')).join('') : '<li class="dim">None yet.</li>';
 }
 
@@ -314,12 +338,12 @@ f.addEventListener('submit', async e => {
   if (!file) return msg('Please choose your audio file.', 'err');
   if (file.size > maxMb * 1048576) return msg(`That file is over ${maxMb} MB. Try MP3 or a shorter take.`, 'err');
   if (!f.elements.ok.checked) return msg('Please tick the box so we can use and credit your recording.', 'err');
-  if (!current) return msg('No script is open right now.', 'err');
+  if (!current()) return msg('Please choose which script your recording is for.', 'err');
   $('#go').disabled = true;
   msg('Uploading… keep this page open.');
   try {
     if (!CONFIG.api) { await new Promise(r => setTimeout(r, 900)); msg('Preview only: nothing was sent. Connect the backend to go live.', 'ok'); return; }
-    const body = JSON.stringify({ code: current.code, name: v.name, email: v.email, tiktok: v.tiktok, instagram: v.instagram,
+    const body = JSON.stringify({ code: sel, name: v.name, email: v.email, tiktok: v.tiktok, instagram: v.instagram,
       other: v.other, note: v.note, website: v.website, filename: file.name, mime: file.type, file: await toB64(file) });
     const r = await fetch(CONFIG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
     const j = await r.json();
