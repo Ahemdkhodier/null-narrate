@@ -44,8 +44,15 @@ a{color:inherit}
 .lk .h{color:var(--dim);font-size:17px;margin-left:auto;font-style:italic}
 .lk.feat{border-color:var(--red)}
 .lk.feat .ic{background:var(--red)}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:-40px auto 56px}
+.ct{display:grid;justify-items:center;gap:4px;padding:16px 10px;border:1px solid var(--line);border-radius:14px;text-decoration:none;text-align:center;transition:border-color .2s}
+.ct:hover,.ct:focus-visible{border-color:var(--ink);outline:none}
+.ct .ic{width:24px;height:24px;background:var(--ink);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ct b{font-size:19px;font-weight:600}
+.ct small{color:var(--dim);font-size:15px;overflow-wrap:anywhere}
 </style>
 <nav class="wrap links" id="links"></nav>
+<div class="wrap contact" id="contact"></div>
 
 <style>
 .sec{border-top:1px solid var(--line);padding-top:44px;padding-bottom:44px;text-align:center}
@@ -225,7 +232,7 @@ label>input,label>textarea{text-align:center}
 .lk .ic{position:absolute;left:18px;top:50%;margin-top:-13px}
 .lk .h{display:none}
 </style>
-<footer class="wrap">null · <a href="https://nullzine.com">nullzine.com</a> · <a href="https://nullatelier.com/en-eur">shop</a></footer>
+<footer class="wrap">null · <a href="https://nullzine.com">nullzine.com</a> · <a href="https://nullatelier.com/en-eur">shop</a> · <a href="mailto:hinullzine@gmail.com">hinullzine@gmail.com</a></footer>
 
 <script>
 {
@@ -233,8 +240,8 @@ label>input,label>textarea{text-align:center}
 const CONFIG = {
   api: 'https://script.google.com/macros/s/AKfycbwQ7VGl79HEuj6TWmZ2LNf_4V_qf6ijbx-4Jtk2D9sssZExF0V5H3rGZvzC5kBYPwDUmA/exec', // Apps Script web app
   links: [
-    { name: 'TikTok', handle: '@themagus1', url: 'https://www.tiktok.com/@themagus1', icon: 'tiktok' },
-    { name: 'Instagram', handle: '@akhadir7', url: 'https://www.instagram.com/akhadir7', icon: 'instagram' },
+    { name: 'TikTok', handle: '@nullzine', url: 'https://www.tiktok.com/@nullzine', icon: 'tiktok' },
+    { name: 'Instagram', handle: '@nullzine', url: 'https://www.instagram.com/nullzine', icon: 'instagram' },
     { name: 'YouTube', handle: '@nullzine', url: 'https://www.youtube.com/@nullzine', icon: 'youtube' },
     { name: 'SoundCloud', handle: 'null', url: 'https://soundcloud.com/null-967316546', icon: 'soundcloud' },
     { name: 'Discord', handle: 'The Order of Null', url: 'https://discord.gg/vKnuWkbYH', icon: 'discord' },
@@ -242,6 +249,10 @@ const CONFIG = {
     { name: 'Zines', handle: 'nullzine.com', url: 'https://nullzine.com', icon: 'book' },
     { name: 'Narrate', handle: 'voice a script', url: '#narrate', icon: 'mic', feat: true },
     { name: 'Write', handle: 'send a piece', url: '#write', icon: 'pen', feat: true }
+  ],
+  contact: [
+    { name: 'Contact Null', sub: 'hinullzine@gmail.com', url: 'mailto:hinullzine@gmail.com', icon: 'mail' },
+    { name: 'Creative director', sub: '@akhadir7', url: 'https://www.instagram.com/akhadir7', icon: 'instagram' }
   ],
   words: { short: 250, long: 1000 } // word limits for writing
 };
@@ -259,6 +270,7 @@ const MIC = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w
 const svg = d => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + d + '"/></svg>');
 const OWN = {
   mic: MIC,
+  mail: svg('M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.4V17h16V7.4l-8 5.3-8-5.3ZM5.8 7 12 11.1 18.2 7H5.8Z'),
   bag: svg('M7 7V6a5 5 0 0 1 10 0v1h3l1 15H3L4 7h3Zm2 0h6V6a3 3 0 0 0-6 0v1Zm-3 2-.8 11h13.6L18 9H6Z'),
   book: svg('M4 3h6a3 3 0 0 1 2 .8A3 3 0 0 1 14 3h6v16h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4V3Zm2 2v12h4c.7 0 1.4.2 2 .5V6a1 1 0 0 0-1-1H6Zm12 0h-5a1 1 0 0 0-1 1v11.5c.6-.3 1.3-.5 2-.5h4V5Z'),
   pen: svg('M15.6 3.6a2 2 0 0 1 2.8 0l2 2a2 2 0 0 1 0 2.8L9 19.8 3 21l1.2-6L15.6 3.6Zm1.4 1.4L6 16l-.5 2.5L8 18 19 7l-2-2Z')
@@ -268,6 +280,10 @@ const icon = n => OWN[n] || 'https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/i
 $('#links').innerHTML = CONFIG.links.map(l =>
   `<a class="lk${l.feat ? ' feat' : ''}" href="${esc(l.url)}"${l.url.startsWith('#') ? '' : ' target="_blank" rel="noopener"'}>
     <span class="ic" style="--i:url('${icon(l.icon)}')"></span>${esc(l.name)}<span class="h">${esc(l.handle)}</span></a>`).join('');
+
+$('#contact').innerHTML = CONFIG.contact.map(c =>
+  `<a class="ct" href="${esc(c.url)}"${c.url.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>
+    <span class="ic" style="--i:url('${icon(c.icon)}')"></span><b>${esc(c.name)}</b><small>${esc(c.sub)}</small></a>`).join('');
 
 let scripts = [], sel = null, maxN = 4, maxMb = 35;
 const current = () => scripts.find(x => x.code === sel) || null;
