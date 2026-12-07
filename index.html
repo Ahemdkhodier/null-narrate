@@ -362,7 +362,7 @@ f.addEventListener('submit', async e => {
 const w = $('#w'), wmsg = (t, c) => { $('#wmsg').textContent = t; $('#wmsg').className = 'msg ' + (c || ''); };
 document.querySelectorAll('.lmax').forEach(e => e.textContent = CONFIG.words[e.dataset.k]);
 const words = t => (t.trim().match(/\S+/g) || []).length;
-const limit = () => CONFIG.words[w.elements.length.value];
+const limit = () => CONFIG.words[w.querySelector('input[name=length]:checked').value];
 const countW = () => { const n = words(w.elements.text.value), m = limit();
   $('#wc').textContent = `${n} / ${m} words`; $('#wc').classList.toggle('over', n > m); return n; };
 w.elements.text.addEventListener('input', countW);
